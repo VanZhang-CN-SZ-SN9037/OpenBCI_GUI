@@ -80,6 +80,31 @@ void initLocalization() {
     translations.put("no",                    new String[]{"No",                     "否"});
     translations.put("on",                    new String[]{"On",                     "开"});
     translations.put("off",                   new String[]{"Off",                    "关"});
+    translations.put("send",                  new String[]{"Send",                   "发送"});
+    translations.put("sendCustomCommand",      new String[]{"Send Custom Command",    "发送自定义命令"});
+
+    // ADS1299 Hardware Settings: translate display strings only; keep device values unchanged.
+    translations.put("pgaGainLabel",           new String[]{"PGA Gain",               "PGA 增益"});
+    translations.put("hardwareInputType",      new String[]{"Input Type",             "输入类型"});
+    translations.put("hardwareBiasInclude",    new String[]{"Bias Include",           "偏置纳入"});
+    translations.put("hardwareSrb1",           new String[]{"SRB1",                   "SRB1 参考"});
+    translations.put("hardwareSrb2",           new String[]{"SRB2",                   "SRB2 参考"});
+    translations.put("inputNormal",            new String[]{"Normal",                 "正常输入"});
+    translations.put("inputShorted",           new String[]{"Shorted",                "输入短接"});
+    translations.put("inputBiasMeas",          new String[]{"Bias Meas",              "偏置测量"});
+    translations.put("inputMvdd",              new String[]{"MVDD",                   "电源电压"});
+    translations.put("inputTemp",              new String[]{"Temp",                   "温度"});
+    translations.put("inputTest",              new String[]{"Test",                   "测试信号"});
+    translations.put("inputBiasDrp",           new String[]{"BIAS DRP",               "偏置正端"});
+    translations.put("inputBiasDrn",           new String[]{"BIAS DRN",               "偏置负端"});
+    translations.put("selectHardwareSettingsFile", new String[]{"Select settings file to load", "选择要加载的设置文件"});
+    translations.put("saveHardwareSettingsFile", new String[]{"Save settings to file", "将设置保存到文件"});
+    translations.put("stopStreamingBeforeLoadHardwareSettings", new String[]{"Streaming needs to be stopped before loading hardware settings.", "加载硬件设置前必须先停止数据流。"});
+    translations.put("hardwareSettingsUnapplied", new String[]{"Highlighted channels have unapplied Hardware Settings. Please press \"Send\" button to sync with board or revert settings.", "高亮通道有尚未应用的硬件设置。请按“发送”将设置同步到板卡，或恢复原设置。"});
+    translations.put("hardwareSettingsSent",    new String[]{"Hardware Settings sent to board!", "硬件设置已发送到板卡！"});
+    translations.put("hardwareSettingsSendFailed", new String[]{"Failed to send one or more Hardware Settings to board. Check hardware and battery level. Cyton users, check that your dongle is connected with blue light shining.", "一个或多个硬件设置发送失败。请检查硬件和电池电量。Cyton 用户还需确认 Dongle 已连接且蓝灯亮起。"});
+    translations.put("hardwareSettingsLoaded", new String[]{"Hardware Settings Loaded!", "硬件设置已加载！"});
+    translations.put("hardwareSettingsSaved",  new String[]{"Hardware Settings Saved!", "硬件设置已保存！"});
 
     // 主视图标题（WidgetManager 的 widget 标题）
     translations.put("timeSeries",            new String[]{"Time Series",            "时域"});

@@ -60,9 +60,9 @@ class ADS1299SettingsController {
         
         int colOffset = (w / numControlButtons) / 2;
         int button_y = y + h + padding_3;
-        createHWSettingsLoadButton("HardwareSettingsLoad", "Load", x + colOffset - button_w/2, button_y, button_w, button_h);
-        createHWSettingsSaveButton("HardwareSettingsSave", "Save", x + colOffset + (w/numControlButtons) - button_w/2, button_y, button_w, button_h);
-        createHWSettingsSendButton("HardwareSettingsSend", "Send", x + colOffset + (w/numControlButtons)*2 - button_w/2, button_y, button_w, button_h);
+        createHWSettingsLoadButton("HardwareSettingsLoad", t("load"), x + colOffset - button_w/2, button_y, button_w, button_h);
+        createHWSettingsSaveButton("HardwareSettingsSave", t("save"), x + colOffset + (w/numControlButtons) - button_w/2, button_y, button_w, button_h);
+        createHWSettingsSendButton("HardwareSettingsSend", t("send"), x + colOffset + (w/numControlButtons)*2 - button_w/2, button_y, button_w, button_h);
 
         activeChannels = _activeChannels;
         ADS1299SettingsBoard settingsBoard = (ADS1299SettingsBoard)currentBoard;
@@ -77,11 +77,11 @@ class ADS1299SettingsController {
         color labelTxt = OPENBCI_DARKBLUE;
         colOffset = (w / 5) / 2;
         int label_y = y - 14 - padding_3;
-        gainLabel = new TextBox("PGA Gain", x + colOffset, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
-        inputTypeLabel = new TextBox("Input Type", x + colOffset + (w/5), label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
-        biasLabel = new TextBox("Bias Include", x + colOffset + (w/5)*2, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
-        srb2Label = new TextBox("SRB2", x + colOffset + (w/5)*3, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
-        srb1Label = new TextBox("SRB1", x + colOffset + (w/5)*4, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
+        gainLabel = new TextBox(t("pgaGainLabel"), x + colOffset, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
+        inputTypeLabel = new TextBox(t("hardwareInputType"), x + colOffset + (w/5), label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
+        biasLabel = new TextBox(t("hardwareBiasInclude"), x + colOffset + (w/5)*2, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
+        srb2Label = new TextBox(t("hardwareSrb2"), x + colOffset + (w/5)*3, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
+        srb1Label = new TextBox(t("hardwareSrb1"), x + colOffset + (w/5)*4, label_y, labelTxt, labelBG, 12, h5, CENTER, TOP);
 
         createCustomCommandUI();
 
@@ -235,7 +235,7 @@ class ADS1299SettingsController {
             }
 
             if (!allChannelsInSync) {
-                PopupMessage msg = new PopupMessage(t("info"), "Highlighted channels have unapplied Hardware Settings. Please press \"Send\" button to sync with board or revert settings.");
+                PopupMessage msg = new PopupMessage(t("info"), t("hardwareSettingsUnapplied"));
                 return false;
             }
         }
@@ -255,9 +255,9 @@ class ADS1299SettingsController {
         loadButton.onClick(new CallbackListener() {
             public void controlEvent(CallbackEvent theEvent) {
                 if (currentBoard.isStreaming()) {
-                    PopupMessage msg = new PopupMessage(t("info"), "Streaming needs to be stopped before loading hardware settings.");
+                    PopupMessage msg = new PopupMessage(t("info"), t("stopStreamingBeforeLoadHardwareSettings"));
                 } else {
-                    selectInput("Select settings file to load", "loadHardwareSettings");
+                    selectInput(t("selectHardwareSettingsFile"), "loadHardwareSettings");
                 }
             }
         });
@@ -269,7 +269,7 @@ class ADS1299SettingsController {
         saveButton.setDescription(t("saveHwSettingsTooltip"));
         saveButton.onClick(new CallbackListener() {
             public void controlEvent(CallbackEvent theEvent) {
-                selectOutput("Save settings to file", "storeHardwareSettings");
+                selectOutput(t("saveHardwareSettingsFile"), "storeHardwareSettings");
             }
         });
     }
@@ -300,12 +300,37 @@ class ADS1299SettingsController {
                 if (!atLeastOneChannelHasChanged) {
                     output(t("noNewSettings"));
                 } else if (noErrors) {
-                    outputSuccess("Hardware Settings sent to board!");
+                    outputSuccess(t("hardwareSettingsSent"));
                 } else {
-                    PopupMessage msg = new PopupMessage(t("error"), "Failed to send one or more Hardware Settings to board. Check hardware and battery level. Cyton users, check that your dongle is connected with blue light shining.");
+                    PopupMessage msg = new PopupMessage(t("error"), t("hardwareSettingsSendFailed"));
                 }         
             }
         });
+    }
+
+    // Translate presentation labels only; enum names remain stable for saved settings and board commands.
+    private String localizedSettingName(ADSSettingsEnum value) {
+        if (value instanceof Gain) {
+            return value.getName(); // x1/x2/... are universal gain multipliers.
+        }
+        if (value instanceof InputType) {
+            InputType input = (InputType)value;
+            if (input == InputType.NORMAL) return t("inputNormal");
+            if (input == InputType.SHORTED) return t("inputShorted");
+            if (input == InputType.BIAS_MEAS) return t("inputBiasMeas");
+            if (input == InputType.MVDD) return t("inputMvdd");
+            if (input == InputType.TEMP) return t("inputTemp");
+            if (input == InputType.TEST) return t("inputTest");
+            if (input == InputType.BIAS_DRP) return t("inputBiasDrp");
+            if (input == InputType.BIAS_DRN) return t("inputBiasDrn");
+        }
+        if (value instanceof Bias) {
+            return value == Bias.INCLUDE ? t("yes") : t("no");
+        }
+        if (value instanceof Srb1 || value instanceof Srb2) {
+            return value == Srb1.CONNECT || value == Srb2.CONNECT ? t("on") : t("off");
+        }
+        return value.getName();
     }
 
     private ScrollableList createDropdown(int chanNum, String name, ADSSettingsEnum[] enumValues, ADSSettingsEnum e, color _backgroundColor) {
@@ -327,12 +352,12 @@ class ADS1299SettingsController {
         // for each entry in the enum, add it to the dropdown.
         for (ADSSettingsEnum value : enumValues) {
             // this will store the *actual* enum object inside the dropdown!
-            list.addItem(value.getName(), value);
+            list.addItem(localizedSettingName(value), value);
         }
         //Style the text in the ScrollableList
         list.getCaptionLabel() //the caption label is the text object in the primary bar
             .toUpperCase(false) //DO NOT AUTOSET TO UPPERCASE!!!
-            .setText(e.getName())
+            .setText(localizedSettingName(e))
             .setFont(h5)
             .setSize(12)
             .getStyle() //need to grab style before affecting the paddingTop
@@ -340,7 +365,7 @@ class ADS1299SettingsController {
             ;
         list.getValueLabel() //the value label is connected to the text objects in the dropdown item bars
             .toUpperCase(false) //DO NOT AUTOSET TO UPPERCASE!!!
-            .setText(e.getName())
+            .setText(localizedSettingName(e))
             .setFont(p6)
             .setSize(10) //set the font size of the item bars to 14pt
             .getStyle() //need to grab style before affecting the paddingTop
@@ -415,7 +440,7 @@ class ADS1299SettingsController {
             }
         });
 
-        sendCustomCmdButton = createButton(hwsCp5, "sendCustomCommand", "Send Custom Command", 0, 0, 10, 10);
+        sendCustomCmdButton = createButton(hwsCp5, "sendCustomCommand", t("sendCustomCommand"), 0, 0, 10, 10);
         sendCustomCmdButton.setBorderColor(OBJECT_BORDER_GREY);
         sendCustomCmdButton.getCaptionLabel().getStyle().setMarginLeft(1);
         sendCustomCmdButton.onClick(new CallbackListener() {
@@ -547,7 +572,7 @@ void loadHardwareSettings(File selection) {
     } else {
         if (currentBoard instanceof ADS1299SettingsBoard) {
             if (((ADS1299SettingsBoard)currentBoard).getADS1299Settings().loadSettingsValues(selection.getAbsolutePath())) {
-                outputSuccess("Hardware Settings Loaded!");
+                outputSuccess(t("hardwareSettingsLoaded"));
                 for (int i = 0; i < nchan; i++) {
                     w_timeSeries.adsSettingsController.updateChanSettingsDropdowns(i, currentBoard.isEXGChannelActive(i));
                     w_timeSeries.adsSettingsController.updateHasUnappliedSettings(i);
@@ -565,7 +590,7 @@ void storeHardwareSettings(File selection) {
     } else {
         if (currentBoard instanceof ADS1299SettingsBoard) {
             if (((ADS1299SettingsBoard)currentBoard).getADS1299Settings().saveToFile(selection.getAbsolutePath())) {
-                outputSuccess("Hardware Settings Saved!");
+                outputSuccess(t("hardwareSettingsSaved"));
             } else {
                 outputError(t("hwSaveError"));
             }
