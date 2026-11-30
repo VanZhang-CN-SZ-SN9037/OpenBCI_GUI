@@ -30,3 +30,7 @@ OpenBCI_GUI/out/
 
 # Local macOS export artifacts
 artifacts/macos/*.dmg
+
+# 启动冒烟日志与旧版 jar 备份（本机测试产物，不入库）
+artifacts/macos/*.log
+*.jar.bak
